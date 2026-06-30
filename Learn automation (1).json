@@ -1,0 +1,747 @@
+{
+  "name": "Learn automation",
+  "nodes": [
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"name\": \"Sara Al Hashimi\",\n  \"email\": \"sar0@example.com\",\n  \"phone\": \"+971507654321\",\n  \"source\": \"website_form\",\n  \"service_needed\": \"I want to buy a villa immediately\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -6256,
+        368
+      ],
+      "id": "119ff97c-0ee9-4b12-899c-6a284ce06bb6",
+      "name": "Edit Fields3"
+    },
+    {
+      "parameters": {
+        "jsCode": "const source4 = $('Check missing data').first().json;\n\nfor (const item of items) {\n\n  try {\n    const text =\n      item.json.content?.parts?.[0]?.text || \"\";\n\n    let result;\n\n    if (text.trim().startsWith(\"{\")) {\n      const clean = text\n        .replace(/```json/g, \"\")\n        .replace(/```/g, \"\")\n        .trim();\n\n      result = JSON.parse(clean);\n    } else {\n      result = {\n        priority: \"Invalid response\",\n        needs_service: false\n      };\n    }\n\n    const now = new Date();\n    const useTime = new Intl.DateTimeFormat(\"sv-SE\", {\n  timeZone: \"Asia/Dubai\",\n  year: \"numeric\",\n  month: \"2-digit\",\n  day: \"2-digit\",\n  hour: \"2-digit\",\n  minute: \"2-digit\",\n  second: \"2-digit\",\n  hour12: false\n}).format(new Date()).replace(\" \", \"T\");\n\n   result.priority.toUpperCase();\n\n    item.json = {\n      level: result?.priority || \"Invalid response\",\n      needs_service: result?.needs_service ?? false,\n      source4,\n      useTime: useTime\n    };\n\n    if (result.priority !== \"HOT\" && result.priority !== \"WARM\" && result.priority !== \"COLD\") {\n      item.json = {\n        level: \"UNSCORED\",\n        needs_service: false,\n        gemini_failed: true,\n        source4\n      }\n    }\n\n  } catch (e) {\n    item.json = {\n      level: \"ERROR\",\n      error: e.message,\n      raw: item.json\n    };\n  }\n}\n\nreturn items;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -4704,
+        320
+      ],
+      "id": "892f9d24-5817-4219-8baf-3e6dc302f01c",
+      "name": "Recontract data"
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "appfq3Whh99EMsXRl",
+          "mode": "list",
+          "cachedResultName": "Data",
+          "cachedResultUrl": "https://airtable.com/appfq3Whh99EMsXRl"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tbl2q0HxH3FKEw4Pn",
+          "mode": "list",
+          "cachedResultName": "Contact",
+          "cachedResultUrl": "https://airtable.com/appfq3Whh99EMsXRl/tbl2q0HxH3FKEw4Pn"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "contact_name": "={{ $('Recontract data').first().json.source4.name }}",
+            "email": "={{ $('Recontract data').first().json.source4.email }}",
+            "phone": "={{ $('Recontract data').first().json.source4.phone }}",
+            "source": "={{ $('Recontract data').first().json.source4.source }}",
+            "status": "New",
+            "created_at": "={{ $('Recontract data').first().json.useTime }}",
+            "  service_needed": "={{ $('Recontract data').first().json.source4.service_needed }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "contact_name",
+              "displayName": "contact_name",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source",
+              "displayName": "source",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "  service_needed",
+              "displayName": "  service_needed",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "typecast": true
+        }
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        -4096,
+        336
+      ],
+      "id": "5a92ce3e-fa38-4454-a0ad-288295e58cd4",
+      "name": "create Contact",
+      "alwaysOutputData": true,
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "qfXr7bO7FYt0FmvW",
+          "name": "Data"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "appfq3Whh99EMsXRl",
+          "mode": "list",
+          "cachedResultName": "Data",
+          "cachedResultUrl": "https://airtable.com/appfq3Whh99EMsXRl"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblQtKryHMoxWpE7Q",
+          "mode": "list",
+          "cachedResultName": "Opportunity",
+          "cachedResultUrl": "https://airtable.com/appfq3Whh99EMsXRl/tblQtKryHMoxWpE7Q"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "contact_name": "={{ $json.fields.contact_name }}",
+            "email": "={{ $json.fields.email }}",
+            "source": "={{ $json.fields.source }}",
+            " opportunities": "={{ $('Recontract data').first().json.level }}",
+            "created_at": "={{ $json.fields.created_at }}",
+            "  service_needed": "={{ $json.fields[\"  service_needed\"] }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "contact_name",
+              "displayName": "contact_name",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source",
+              "displayName": "source",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": " opportunities",
+              "displayName": " opportunities",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "  service_needed",
+              "displayName": "  service_needed",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "typecast": true
+        }
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        -3920,
+        320
+      ],
+      "id": "4ab395de-1f67-480e-b679-2c8ee9510f3f",
+      "name": "create Opportunity",
+      "alwaysOutputData": true,
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "qfXr7bO7FYt0FmvW",
+          "name": "Data"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "#all-grants",
+          "mode": "name"
+        },
+        "text": "=New Lead Received\n\nName: {{ $('Recontract data').first().json.source4.name }}\nEmail: {{ $('Recontract data').first().json.source4.email }}\nPhone: {{ $('Recontract data').first().json.source4.phone }}\nService Needed: {{ $('Recontract data').first().json.source4.service_needed }}\nLead Score: {{ $('Recontract data').first().json.level }}\nSource: {{ $('Recontract data').first().json.source4.source }}",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.5,
+      "position": [
+        -3712,
+        320
+      ],
+      "id": "2e881031-66ca-4f9d-a42e-e0d917f3823f",
+      "name": "Send a message",
+      "webhookId": "e3fcbdd6-47a3-4070-9431-fe4e6e559f8d",
+      "credentials": {
+        "slackApi": {
+          "id": "giMrwoqDSAd7BdjM",
+          "name": "notification"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "fa9fa63b-106e-4b93-aa2d-450623f5fd01",
+              "leftValue": "={{ $items()[0].json.id }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -5376,
+        352
+      ],
+      "id": "bc22cf3c-52aa-4bec-80ea-9974d98b7e4a",
+      "name": "Check repeated email"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -6464,
+        368
+      ],
+      "id": "257a912e-994f-4e88-b557-4b49f57a2297",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "jsCode": "for (const item of items) {\n\n  // ===== Name =====\n  const name = (item.json.name || \"\")\n    .trim()\n    .toLowerCase()\n    .replace(/\\b\\w/g, c => c.toUpperCase());\n\n  // ===== Email =====\n  const email = (item.json.email || \"\")\n    .trim()\n    .toLowerCase();\n\n  const emailRegex =\n    /^(?!.*\\.\\.)[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$/;\n\n  // ===== Phone Function =====\n  function normalizePhone(raw) {\n    if (!raw) return { valid: false };\n\n    let phone = raw.replace(/[^\\d+]/g, \"\")\n                   .replace(/(?!^)\\+/g, \"\");\n\n    let country = \"Unknown\";\n\n    if (phone.startsWith(\"+\")) {\n      const digits = phone.replace(/\\D/g, \"\");\n      return {\n        valid: digits.length >= 8 && digits.length <= 15,\n        phone,\n        country: \"international\"\n      };\n    }\n\n    const digits = phone.replace(/\\D/g, \"\");\n\n    if (digits.length === 9 && digits.startsWith(\"5\")) {\n      return {\n        valid: true,\n        phone: \"+971\" + digits,\n        country: \"UAE\"\n      };\n    }\n\n    return { valid: false };\n  }\n\n  // ===== APPLY PHONE =====\n  const phoneResult = normalizePhone(item.json.phone);\n\n  const source = (item.json.source || \"\").trim();\n  const serviceNeeded = (item.json.service_needed || \"\").trim();\n\n  // ==========================\n  // Validation\n  // ==========================\n\n  const missing = [];\n\n  if (!name) missing.push(\"name\");\n  if (!email) missing.push(\"email\");\n  if (!phoneResult.valid) missing.push(\"phone\");\n  if (!source) missing.push(\"source\");\n  if (!serviceNeeded) missing.push(\"service_needed\");\n\n  if (missing.length) {\n    item.json = {\n      valid: false,\n      reason: `${missing.join(\", \")} ${\n        missing.length === 1 ? \"is\" : \"are\"\n      } missing`\n    };\n    continue;\n  }\n\n  // Email validation\n  if (!emailRegex.test(email)) {\n    item.json = {\n      valid: false,\n      reason: \"email is invalid\"\n    };\n    continue;\n  }\n\n  // Success\n  item.json = {\n    valid: true,\n    name,\n    email,\n    phone: phoneResult.phone,\n    country: phoneResult.country,\n    source,\n    service_needed: serviceNeeded\n  };\n}\n\nreturn items;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -6048,
+        368
+      ],
+      "id": "633cecec-b821-4bb6-8c86-98c6be672387",
+      "name": "Check missing data"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "ca4cd1f7-09eb-4c75-9d64-548315148792",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -5824,
+        368
+      ],
+      "id": "62d348d5-b847-4cb8-a472-9831085bf45d",
+      "name": "Validate missing"
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "appfq3Whh99EMsXRl",
+          "mode": "list",
+          "cachedResultName": "Data",
+          "cachedResultUrl": "https://airtable.com/appfq3Whh99EMsXRl"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tbl2q0HxH3FKEw4Pn",
+          "mode": "list",
+          "cachedResultName": "Contact",
+          "cachedResultUrl": "https://airtable.com/appfq3Whh99EMsXRl/tbl2q0HxH3FKEw4Pn"
+        },
+        "filterByFormula": "={{ \"LOWER({email}) = LOWER('\" + $json.email + \"')\" }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        -5568,
+        352
+      ],
+      "id": "e0cadcfb-c03e-4424-b170-7d4d8827f5ce",
+      "name": "Check duplicate email",
+      "alwaysOutputData": true,
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "qfXr7bO7FYt0FmvW",
+          "name": "Data"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "cadc3763-cff2-4d00-ae8a-f1296e748c77",
+              "leftValue": "={{ $json.gemini_failed }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -4496,
+        320
+      ],
+      "id": "21d3457b-3d14-47e2-a3cc-d963cd7becbe",
+      "name": "Check gemini failed status"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"success\": false,\n  \"error\": \"Lead scoring unavailable. Please try again shortly.\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -4240,
+        176
+      ],
+      "id": "0c624811-5d31-47fd-82a0-bd5f619e42f5",
+      "name": "Respond gemini failed"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Classify this service request priority based on real estate intent:\n\n{{ $('Check missing data').first().json.service_needed }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {
+          "systemMessage": "=You are a real estate lead qualification assistant.\n\nYour job is to classify the urgency and intent of a real estate service request.\n\nYou will receive ONLY one input field:\nservice_needed\n\nDo not use any other fields even if provided.\n\n---\n\nCLASSIFICATION RULES:\n\nHOT (High priority):\n- Strong intent to act immediately or soon\n- Keywords: buy, book, viewing, urgent, available now, move in, schedule visit\n- Clear purchase or booking intent\n\nWARM (Medium priority):\n- User shows interest but no urgency\n- Asking about prices, options, comparisons, or general inquiries\n\nCOLD (Low priority):\n- Vague interest or no clear intent\n- Exploratory or informational only\n\n---\n\nOUTPUT RULES:\n\n- Return ONLY valid JSON\n- No explanations outside JSON\n- No markdown\n- No extra text\n\n---\n\nOUTPUT FORMAT:\n\n{\n  \"needs_service\": true,\n  \"priority\": \"HOT | WARM | COLD\"\n\n---\n\nDECISION RULES:\n\n- If intent is unclear but related to real estate → assume WARM\n- If no real estate intent → set needs_service = false and priority = COLD\n- Always base decision ONLY on service_needed field\n\n---\n\nBe strict, consistent, and deterministic.",
+          "temperature": 0
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        -5040,
+        336
+      ],
+      "id": "173b6f4e-5227-4e6f-9649-f75120fc9736",
+      "name": "Service classifier",
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "googlePalmApi": {
+          "id": "3dMMZGOTXmbesXeK",
+          "name": "Third"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"success\": false,\n  \"reason\": \"duplicate email\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -5184,
+        544
+      ],
+      "id": "2553c8e3-ab98-498b-80b0-60fe916e3c85",
+      "name": "Respond duplicate email"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"valid\": \"{{ $json.valid }}\",\n  \"reason\": \"{{ $json.reason }}\"\n} ",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -5648,
+        576
+      ],
+      "id": "87234e5a-8904-46f1-9dd1-156bf2457dae",
+      "name": "Data is missing"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"success\": true,\n  \"message\": \"Lead received and logged\",\n  \"name\": \"{{ $('Recontract data').first().json.source4.name }}\",\n  \"lead_score\": \"{{ $('Recontract data').first().json.level }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -3520,
+        320
+      ],
+      "id": "66095b33-a7d6-4617-9198-4f7901cfef16",
+      "name": "Respond to sender"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Edit Fields3": {
+      "main": [
+        [
+          {
+            "node": "Check missing data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recontract data": {
+      "main": [
+        [
+          {
+            "node": "Check gemini failed status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "create Contact": {
+      "main": [
+        [
+          {
+            "node": "create Opportunity",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "create Opportunity": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Respond to sender",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check repeated email": {
+      "main": [
+        [
+          {
+            "node": "Service classifier",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond duplicate email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check missing data": {
+      "main": [
+        [
+          {
+            "node": "Validate missing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate missing": {
+      "main": [
+        [
+          {
+            "node": "Check duplicate email",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Data is missing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check duplicate email": {
+      "main": [
+        [
+          {
+            "node": "Check repeated email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check gemini failed status": {
+      "main": [
+        [
+          {
+            "node": "Respond gemini failed",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "create Contact",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Service classifier": {
+      "main": [
+        [
+          {
+            "node": "Recontract data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "ca873aee-ba61-4988-912c-d5fbdeda9531",
+  "meta": {
+    "instanceId": "1a6a6d8b6d7820a0c8851748fe50daf3a11fadbbfbb8c5d9708a140ffa762e17"
+  },
+  "nodeGroups": [],
+  "id": "sI97IA9AMO0Iv3De",
+  "tags": []
+}
